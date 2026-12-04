@@ -47,9 +47,9 @@ Monorepo met drie taalgebieden:
 | `schemas/report.schema.json` | Primaire JSON schema |
 | `schemas/bic_rapport.schema.json` | BIC-specifiek schema (17 pagina's) |
 | `tenants/default/` | Public placeholder tenant (OFL fonts) |
-| `deploy.sh` | Git pull → Docker build → deploy → health check |
+| `deploy.sh` | Git pull -> Docker build -> deploy -> health check |
 
-Private tenant-directories (brand, templates, stationery, fonts) zitten **niet in git** — via host bind-mount vanuit `/opt/openaec/reports-tenants/` op productie.
+Private tenant-directories (brand, templates, stationery, fonts) zitten **niet in git** - via host bind-mount vanuit `/opt/openaec/reports-tenants/` op productie.
 
 ---
 
@@ -57,11 +57,11 @@ Private tenant-directories (brand, templates, stationery, fonts) zitten **niet i
 
 Lees in volgorde:
 
-1. `STATUS.md` — huidige staat, actieve sporen, engines-tabel, deployment
-2. `TODO.md` — open items (🔴 Kritiek → 🟡 Middel → 🟢 Laag)
-3. `archief/2026-Q1-voltooid.md` — alleen raadplegen als historisch spoor nodig is
-4. `frontend/CLAUDE.md` — frontend-specifieke conventies (als je in frontend werkt)
-5. Orchestrator: `C:\Users\JoKo\.claude\orchestrator\sessions\openaec-reports_latest.md` — laatste handoff van PM-laag
+1. `STATUS.md` - huidige staat, actieve sporen, engines-tabel, deployment
+2. `TODO.md` - open items (Kritiek, Middel, Laag)
+3. `archief/2026-Q1-voltooid.md` - alleen raadplegen als historisch spoor nodig is
+4. `frontend/CLAUDE.md` - frontend-specifieke conventies (als je in frontend werkt)
+5. Orchestrator: `C:\Users\JoKo\.claude\orchestrator\sessions\openaec-reports_latest.md` - laatste handoff van PM-laag
 
 ---
 
@@ -78,16 +78,34 @@ Lees in volgorde:
 
 ---
 
-## Informatie-routing (conform orchestrator CLAUDE.md §Informatie-routing)
+## Informatie-routing (conform orchestrator CLAUDE.md Informatie-routing)
 
-**Bugs, features, tech-debt met `bestand:regel` ref** → `TODO.md` in deze repo, geen cross-write naar orchestrator
-**Cross-project coördinatie / platform-blokkades** → `D:\dev\openaec\openaec-orchestrator\TODO-*.md`
-**Sessie-handoff ("vandaag gedaan, morgen doen")** → `C:\Users\JoKo\.claude\orchestrator\sessions\openaec-reports_latest.md`, **max 8 KB**
+**Bugs, features, tech-debt met `bestand:regel` ref** -> `TODO.md` in deze repo, geen cross-write naar orchestrator
+**Cross-project coordinatie / platform-blokkades** -> `D:\dev\openaec\openaec-orchestrator\TODO-*.md`
+**Sessie-handoff ("vandaag gedaan, morgen doen")** -> `C:\Users\JoKo\.claude\orchestrator\sessions\openaec-reports_latest.md`, **max 8 KB**
 
 **Grootte-drempels:**
-- `TODO.md` > 10 KB → archiveer historie naar `archief/YYYY-Qn-voltooid.md`
-- `STATUS.md` > 10 KB → zelfde
+- `TODO.md` > 10 KB -> archiveer historie naar `archief/YYYY-Qn-voltooid.md`
+- `STATUS.md` > 10 KB -> zelfde
 - Code-diffs met regelnummers horen in git log, niet in markdown files
+
+---
+
+## Valkuilen
+
+**PDF genereren (ReportLab)**
+- Reken mm naar points met x 2.8346 (ReportLab werkt in pt). Gebruik altijd embedded TrueType-fonts (Liberation Sans fallback), nooit Type1/Helvetica.
+- Corrigeer PyMuPDF-baseline met `pdfmetrics.getAscent()`.
+
+**Templates en engines**
+- V1/V2/V3 zijn drie engines met drie formaten. V3 verwacht `pages: [{type, page_type}]`, niet inline dict.
+- De `openaec_foundation`-layer-template wordt door geen engine voor content blocks geparsed.
+- `raw_flowable` is library-only: bied het niet aan in de frontend-toolbox.
+
+**Tenants**
+- Gebruik `OPENAEC_TENANT_DIR` voor klantassets (fallback tenant dir -> package defaults).
+- `_resolve_tenant_and_template()` sorteert op naamlengte (langste eerst).
+- Houd brandkleuren in een `BM_COLORS`-klasse.
 
 ---
 
@@ -95,8 +113,8 @@ Lees in volgorde:
 
 - **Productie:** `report.open-aec.com`, Hetzner VPS via Docker, multi-stage Dockerfile (Node frontend + Python backend)
 - **CI/CD:** GitHub Actions (`.github/workflows/ci.yml`), `deploy.sh` script
-- **Multi-tenant:** host bind-mount `/opt/openaec/reports-tenants/` → container `/app/tenants`
-- **Health check:** `GET /api/health` → `{"status":"ok"}`
+- **Multi-tenant:** host bind-mount `/opt/openaec/reports-tenants/` -> container `/app/tenants`
+- **Health check:** `GET /api/health` -> `{"status":"ok"}`
 - **Secrets:** `OPENAEC_JWT_SECRET`, `OPENAEC_DEFAULT_BRAND`, `OPENAEC_REGISTRATION_ENABLED`, Nextcloud credentials via `_get_nextcloud_*()` lazy loaders
 
 ---
@@ -114,7 +132,7 @@ Lees in volgorde:
 Schrijf handoff naar `C:\Users\JoKo\.claude\orchestrator\sessions\openaec-reports_latest.md` (max 8 KB). Gebruik dit formaat:
 
 ```markdown
-# OpenAEC Reports — Sessie update
+# OpenAEC Reports - Sessie update
 **Datum:** YYYY-MM-DD HH:MM
 **Branch:** (git branch)
 
